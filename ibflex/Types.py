@@ -2805,6 +2805,7 @@ class SalesTax(FlexElement):
     underlyingSymbol: str | None = None
     underlyingListingExchange: str | None = None
     issuer: str | None = None
+    issuerCountryCode: str | None = None
     multiplier: decimal.Decimal | None = None
     strike: decimal.Decimal | None = None
     expiry: datetime.date | None = None
