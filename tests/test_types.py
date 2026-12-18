@@ -1031,6 +1031,19 @@ class InterestAccrualsCurrencyTestCase(unittest.TestCase):
         self.assertEqual(instance.endingAccrualBalance, decimal.Decimal("-1111.05"))
 
 
+class SLBFeeTestCase(unittest.TestCase):
+    def testParse(self):
+        data = ET.fromstring('<SLBFee currency="EUR" fxRateToBase="1.0524" />')
+        instance = parser.parse_data_element(data)
+        self.assertIsInstance(instance, Types.SLBFee)
+        self.assertIsInstance(instance.fxRateToBase, decimal.Decimal)
+        self.assertEqual(instance.fxRateToBase, decimal.Decimal("1.0524"))
+
+    def testEmptyRate(self):
+        data = ET.fromstring('<SLBFee fxRateToBase="" />')
+        self.assertIsNone(parser.parse_data_element(data).fxRateToBase)
+
+
 class SLBActivityTestCase(unittest.TestCase):
     data = ET.fromstring(
         ('<SLBActivity accountId="U123456" acctAlias="ibflex test" model="" '
