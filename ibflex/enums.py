@@ -135,6 +135,8 @@ class SubCategory(str, enum.Enum):
     COMMON = "COMMON"
     ADR = "ADR"
     ETF = "ETF"
+    PUBLIC = "PUBLIC"
+    CORP = "Corp"
     P = "P"
     C = "C"
 
