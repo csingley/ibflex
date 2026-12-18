@@ -396,6 +396,18 @@ class StatementOfFundsLineTestCase(unittest.TestCase):
         self.assertEqual(instance.buySell, "BUY")
 
 
+class MTDYTDPerformanceSummaryUnderlyingTestCase(unittest.TestCase):
+    def testSubCategory(self):
+        for value in ("PUBLIC", "Corp"):
+            with self.subTest(value=value):
+                data = ET.fromstring(
+                    f'<MTDYTDPerformanceSummaryUnderlying subCategory="{value}" />'
+                )
+                instance = parser.parse_data_element(data)
+                self.assertIsInstance(instance.subCategory, enums.SubCategory)
+                self.assertEqual(instance.subCategory.value, value)
+
+
 class ChangeInPositionValueTestCase(unittest.TestCase):
     data = ET.fromstring(
         ('<ChangeInPositionValue accountId="U123456" acctAlias="ibflex test" model="" '
