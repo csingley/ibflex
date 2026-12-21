@@ -2061,7 +2061,7 @@ class SLBFee:
     acctAlias: str | None = None
     model: str | None = None
     currency: str | None = None
-    fxRateToBase: str | None = None
+    fxRateToBase: decimal.Decimal | None = None
     assetCategory: str | None = None
     symbol: str | None = None
     description: str | None = None
