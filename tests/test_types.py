@@ -5,6 +5,7 @@
 import datetime
 import decimal
 import unittest
+import warnings
 import xml.etree.ElementTree as ET
 
 # local imports
@@ -943,6 +944,63 @@ class FxTransactionTestCase(unittest.TestCase):
         self.assertEqual(instance.realizedPL, decimal.Decimal("0"))
         self.assertEqual(instance.code, (enums.Code.OPENING, ))
         self.assertEqual(instance.levelOfDetail, "TRANSACTION")
+
+
+class FxClosedLotTestCase(unittest.TestCase):
+    data = ET.fromstring(
+        ('<FxClosedLot accountId="U123456" acctAlias="ibflex test" model="" '
+         'assetCategory="CASH" reportDate="2025-01-10" functionalCurrency="EUR" '
+         'fxCurrency="USD" activityDescription="CASH: 50000 EUR.USD" '
+         'dateTime="2024-12-16;162000" quantity="102" proceeds="97.22156" '
+         'cost="-99.55608" realizedPL="-2.33452" code="" '
+         'levelOfDetail="CLOSED_LOT" />')
+    )
+
+    def testParse(self):
+        instance = parser.parse_data_element(self.data)
+        self.assertIsInstance(instance, Types.FxClosedLot)
+        self.assertEqual(instance.accountId, "U123456")
+        self.assertEqual(instance.acctAlias, "ibflex test")
+        self.assertEqual(instance.model, None)
+        self.assertEqual(instance.assetCategory, enums.AssetClass.CASH)
+        self.assertEqual(instance.reportDate, datetime.date(2025, 1, 10))
+        self.assertEqual(instance.functionalCurrency, "EUR")
+        self.assertEqual(instance.fxCurrency, "USD")
+        self.assertEqual(instance.activityDescription, "CASH: 50000 EUR.USD")
+        self.assertEqual(instance.dateTime, datetime.datetime(2024, 12, 16, 16, 20, 0))
+        self.assertEqual(instance.quantity, decimal.Decimal("102"))
+        self.assertEqual(instance.proceeds, decimal.Decimal("97.22156"))
+        self.assertEqual(instance.cost, decimal.Decimal("-99.55608"))
+        self.assertEqual(instance.realizedPL, decimal.Decimal("-2.33452"))
+        self.assertEqual(instance.code, ())
+        self.assertEqual(instance.levelOfDetail, "CLOSED_LOT")
+
+    def testParseInFxTransactions(self):
+        elem = ET.fromstring(
+            ('<FxTransactions>'
+             '<FxTransaction accountId="U123456" acctAlias="ibflex test" model="" '
+             'assetCategory="CASH" reportDate="2025-01-02" functionalCurrency="EUR" '
+             'fxCurrency="USD" activityDescription="OPT: 1 MARA  260116C00025000" '
+             'dateTime="2025-01-02;141806" quantity="-525.55825" proceeds="511.88848" '
+             'cost="-511.88848" realizedPL="0" code="O" levelOfDetail="TRANSACTION" />'
+             '<FxClosedLots>'
+             '<FxClosedLot accountId="U123456" acctAlias="ibflex test" model="" '
+             'assetCategory="CASH" reportDate="2025-01-10" functionalCurrency="EUR" '
+             'fxCurrency="USD" activityDescription="CASH: 50000 EUR.USD" '
+             'dateTime="2024-12-16;162000" quantity="102" proceeds="97.22156" '
+             'cost="-99.55608" realizedPL="-2.33452" code="" '
+             'levelOfDetail="CLOSED_LOT" />'
+             '</FxClosedLots>'
+             '</FxTransactions>')
+        )
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            instances = parser.parse_element(elem)
+        self.assertEqual(caught, [])
+        assert isinstance(instances, tuple)
+        self.assertEqual(len(instances), 2)
+        self.assertIsInstance(instances[0], Types.FxTransaction)
+        self.assertIsInstance(instances[1], Types.FxClosedLot)
 
 
 class CashTransactionTestCase(unittest.TestCase):
