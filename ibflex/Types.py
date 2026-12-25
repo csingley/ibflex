@@ -77,6 +77,7 @@ __all__ = [
     "Transfer",
     "CorporateAction",
     "FxTransaction",
+    "FxClosedLot",
     "CashTransaction",
     "ChangeInDividendAccrual",
     "OpenDividendAccrual",
@@ -156,7 +157,7 @@ class FlexStatement(FlexElement):
     # Not a typo - they really spell it "Excercises"
     PendingExcercises: tuple = ()  # TODO
     TradeTransfers: tuple["TradeTransfer", ...] = ()
-    FxTransactions: tuple["FxTransaction", ...] = ()
+    FxTransactions: tuple[FxTransaction | FxClosedLot, ...] = ()
     UnbookedTrades: tuple = ()  # TODO
     RoutingCommissions: tuple = ()  # TODO
     IBGNoteTransactions: tuple = ()  # TODO
@@ -2302,6 +2303,27 @@ class CorporateAction(FlexElement):
 @dataclass(frozen=True)
 class FxTransaction(FlexElement):
     """Wrapped in <FxTransactions>"""
+
+    assetCategory: enums.AssetClass | None = None
+    accountId: str | None = None
+    functionalCurrency: str | None = None
+    fxCurrency: str | None = None
+    quantity: decimal.Decimal | None = None
+    proceeds: decimal.Decimal | None = None
+    cost: decimal.Decimal | None = None
+    realizedPL: decimal.Decimal | None = None
+    activityDescription: str | None = None
+    dateTime: datetime.datetime | None = None
+    code: tuple[enums.Code, ...] = ()
+    reportDate: datetime.date | None = None
+    acctAlias: str | None = None
+    model: str | None = None
+    levelOfDetail: str | None = None
+
+
+@dataclass(frozen=True)
+class FxClosedLot(FlexElement):
+    """Wrapped in <FxClosedLots>, which in turn is wrapped in <FxTransactions>"""
 
     assetCategory: enums.AssetClass | None = None
     accountId: str | None = None
