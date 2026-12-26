@@ -93,6 +93,41 @@ class SubmitRequestTestCase(unittest.TestCase):
         )
 
 
+class HttpErrorTestCase(unittest.TestCase):
+    """HTTP error responses are falsy, but must not be requested again forever."""
+
+    def http_error(self, content: str) -> requests.Response:
+        response = requests.Response()
+        response.status_code = 503
+        response._content = content.encode()
+        return response
+
+    def test_submit_request_returns_http_error(self):
+        response = self.http_error("<html>Service Unavailable</html>")
+        with patch("requests.get", side_effect=[response]) as mock_get:
+            output = client.submit_request(
+                url=client.REQUEST_URL,
+                token="DEADBEEF",
+                query="0987654321",
+            )
+        self.assertIs(output, response)
+        mock_get.assert_called_once()
+
+    def test_download_raises_bad_response(self):
+        response = self.http_error("<html>Service Unavailable</html>")
+        with patch("requests.get", side_effect=[response]):
+            with self.assertRaises(client.BadResponseError) as cm:
+                client.download(token="DEADBEEF", query_id="0987654321")
+        self.assertIs(cm.exception.response, response)
+
+    def test_download_reports_flex_error_code(self):
+        response = self.http_error(RESPONSE_FAIL)
+        with patch("requests.get", side_effect=[response]):
+            with self.assertRaises(client.ResponseCodeError) as cm:
+                client.download(token="DEADBEEF", query_id="0987654321")
+        self.assertEqual(cm.exception.code, "1012")
+
+
 @patch("requests.get", side_effect=mock_response)
 class RequestStatementTestCase(unittest.TestCase):
     def test_request_statement(self, mock_requests_get):

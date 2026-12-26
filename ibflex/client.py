@@ -208,7 +208,8 @@ def submit_request(
 
     response = None
     req_count = 1
-    while (not response):
+    #  Compare with None; a Response with an HTTP error status is falsy.
+    while response is None:
         try:
             response = requests.get(
                 url,
