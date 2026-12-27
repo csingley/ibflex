@@ -28,6 +28,15 @@ RESPONSE_FAIL = (
 )
 
 
+RESPONSE_BUSY = (
+    '<FlexStatementResponse timestamp="28 August, 2012 10:37 AM EDT">'
+    '<Status>Warn</Status>'
+    '<ErrorCode>1019</ErrorCode>'
+    '<ErrorMessage>Statement generation in progress. Please try again shortly.</ErrorMessage>'
+    '</FlexStatementResponse>'
+)
+
+
 FLEX_QUERY_RESPONSE = (
     '<FlexQueryResponse queryName="Test" type="AZ">'
     '<FlexStatements count="1">'
@@ -102,6 +111,11 @@ class HttpErrorTestCase(unittest.TestCase):
         response._content = content.encode()
         return response
 
+    def http_ok(self, content: str) -> requests.Response:
+        response = self.http_error(content)
+        response.status_code = 200
+        return response
+
     def test_submit_request_returns_http_error(self):
         response = self.http_error("<html>Service Unavailable</html>")
         with patch("requests.get", side_effect=[response]) as mock_get:
@@ -126,6 +140,35 @@ class HttpErrorTestCase(unittest.TestCase):
             with self.assertRaises(client.ResponseCodeError) as cm:
                 client.download(token="DEADBEEF", query_id="0987654321")
         self.assertEqual(cm.exception.code, "1012")
+
+    def test_download_polls_again_after_busy_http_error(self):
+        responses = [
+            self.http_ok(RESPONSE_SUCCESS),
+            self.http_error(RESPONSE_BUSY),
+            self.http_ok(FLEX_QUERY_RESPONSE),
+        ]
+        with patch("requests.get", side_effect=responses) as mock_get:
+            with patch("time.sleep") as mock_sleep:
+                output = client.download(
+                    token="DEADBEEF", query_id="0987654321"
+                )
+        self.assertEqual(output, FLEX_QUERY_RESPONSE.encode())
+        #  No delay before the first poll, 5 seconds before the second.
+        self.assertEqual(mock_sleep.call_args_list, [call(0), call(5)])
+        self.assertEqual(
+            [c.args[0] for c in mock_get.call_args_list],
+            [client.REQUEST_URL, client.STMT_URL, client.STMT_URL],
+        )
+
+    def test_download_raises_bad_response_while_polling(self):
+        response = self.http_error("<html>Service Unavailable</html>")
+        responses = [self.http_ok(RESPONSE_SUCCESS), response]
+        with patch("requests.get", side_effect=responses) as mock_get:
+            with self.assertRaises(client.BadResponseError) as cm:
+                client.download(token="DEADBEEF", query_id="0987654321")
+        self.assertIs(cm.exception.response, response)
+        #  One SendRequest, one poll.
+        self.assertEqual(mock_get.call_count, 2)
 
 
 @patch("requests.get", side_effect=mock_response)
