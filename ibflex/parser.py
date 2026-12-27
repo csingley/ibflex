@@ -10,7 +10,6 @@ Flex report configuration needed by this module:
 import datetime
 import decimal
 import functools
-import itertools
 import warnings
 import xml.etree.ElementTree as ET
 from typing import Any, Callable, Iterable
@@ -89,38 +88,29 @@ def parse_element(
 def parse_element_container(elem: ET.Element) -> tuple[Types.FlexElement, ...]:
     """Parse XML element container into FlexElement subclass instances.
     """
-    tag = elem.tag
+    #  Some containers nest data elements inside a further wrapper.
+    #  Flatten the nesting, keeping document order:
+    #       <FxPositions><FxLots><FxLot /></FxLots></FxPositions>
+    #       <FxTransactions>
+    #           <FxTransaction />
+    #           <FxClosedLots><FxClosedLot /></FxClosedLots>
+    #       </FxTransactions>
+    wrapper = WRAPPED_ELEMENTS.get(elem.tag)
 
-    if tag == "FxPositions":
-        #  <FxPositions> contains an <FxLots> wrapper per currency.
-        #  Element structure here is:
-        #       <FxPositions><FxLots><FxLot /></FxLots></FxPositions>
-        #  Flatten the nesting to create FxPositions as a tuple of FxLots
-        fxlots = (parse_element_container(child) for child in elem)
-        return tuple(itertools.chain.from_iterable(fxlots))
+    instances: list[Types.FlexElement] = []
+    for child in elem:
+        if child.tag == wrapper:
+            instances.extend(parse_element_container(child))
+        elif (inst := parse_data_element(child)) is not None:
+            instances.append(inst)
+    return tuple(instances)
 
-    if tag == "FxTransactions":
-        #  <FxTransactions> may contain <FxClosedLots> wrappers alongside
-        #  <FxTransaction> elements:
-        #       <FxTransactions>
-        #           <FxTransaction />
-        #           <FxClosedLots><FxClosedLot /></FxClosedLots>
-        #       </FxTransactions>
-        #  Flatten the nesting to create FxTransactions as a tuple of
-        #  FxTransaction and FxClosedLot instances.
-        items: list[Types.FlexElement] = []
-        for child in elem:
-            if child.tag == "FxClosedLots":
-                items.extend(parse_element_container(child))
-            elif (inst := parse_data_element(child)) is not None:
-                items.append(inst)
-        return tuple(items)
 
-    instances = tuple(
-        inst for child in elem
-        if (inst := parse_data_element(child)) is not None
-    )
-    return instances
+#  Container tag -> tag of the wrapper elements nested inside it.
+WRAPPED_ELEMENTS = {
+    "FxPositions": "FxLots",
+    "FxTransactions": "FxClosedLots",
+}
 
 
 def parse_data_element(
