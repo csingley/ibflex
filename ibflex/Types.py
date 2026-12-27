@@ -29,20 +29,23 @@ XML container elements are represented as variable-length `Tuple` of contained
 child type.
 
 
-TODO - need types for:
+TODO - need types for (FlexStatement sections with no class for their rows,
+which the parser skips with an "Unknown element type" warning):
     FdicInsuredDepositsByBank
     ComplexPositions
     HKIPOSubscriptionActivity
     PendingExcercises
-    FxTransactions
     UnbookedTrades
     RoutingCommissions
     IBGNoteTransactions
     Adjustments
     SoftDollars
-    CFDCharges
-    SLBOpenContracts
+    HardToBorrowMarkupDetails
     HKIPOOpenSubscriptions
+    CommissionCredits
+    SLBCollaterals
+    IncentiveCouponAccrualDetails
+    DepositsOnHold
 """
 # PEP 563 compliance
 # https://www.python.org/dev/peps/pep-0563/#resolving-type-hints-at-runtime
