@@ -2066,7 +2066,7 @@ class SLBActivity(FlexElement):
     transactionID: str | None = None
 
 @dataclass(frozen=True)
-class SLBFee:
+class SLBFee(FlexElement):
     """Wrapped in <SLBFees>"""
 
     accountId: str | None = None

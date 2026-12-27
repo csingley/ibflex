@@ -2,6 +2,7 @@
 """ Unit tests for ibflex.Types module """
 
 # stdlib imports
+import dataclasses
 import datetime
 import decimal
 import unittest
@@ -2157,6 +2158,15 @@ class SpecAuditFieldsTestCase(unittest.TestCase):
             with self.subTest(tag=tag, attr=attr):
                 instance = self.parse(f'<{tag} conid="265598" {attr}="X1" />')
                 self.assertEqual(getattr(instance, attr), "X1")
+
+
+class FlexElementSubclassTestCase(unittest.TestCase):
+    def testAllDataclassesAreFlexElements(self):
+        """Parsed objects can be recognized with isinstance(x, FlexElement)."""
+        for name, cls in vars(Types).items():
+            if isinstance(cls, type) and dataclasses.is_dataclass(cls):
+                with self.subTest(name=name):
+                    self.assertTrue(issubclass(cls, Types.FlexElement))
 
 
 if __name__ == '__main__':
