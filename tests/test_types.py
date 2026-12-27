@@ -2,6 +2,7 @@
 """ Unit tests for ibflex.Types module """
 
 # stdlib imports
+import dataclasses
 import datetime
 import decimal
 import unittest
@@ -2065,6 +2066,107 @@ class OptionEAEBuyTestCase(unittest.TestCase):
         self.assertEqual(instance.fxPnl, decimal.Decimal("0.00"))
         self.assertEqual(instance.mtmPnl, decimal.Decimal("-118.00"))
         self.assertEqual(instance.tradeID, None)
+
+
+class SpecAuditFieldsTestCase(unittest.TestCase):
+    """Fields added because IB's Flex Query reference documents them
+    (see scripts/audit_spec.py)."""
+
+    def parse(self, xml):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            instance = parser.parse_data_element(ET.fromstring(xml))
+        self.assertEqual([str(w.message) for w in caught], [])
+        return instance
+
+    def testClientFeesDetail(self):
+        instance = self.parse(
+            '<ClientFeesDetail accountId="U123456" currency="USD" '
+            'date="20250102;093000" assetCategory="OPT" symbol="AAPL  250117C00200000" '
+            'description="AAPL 17JAN25 200 C" securityID="" underlyingSymbol="AAPL" '
+            'underlyingSecurityID="US0378331005" multiplier="100" expiry="20250117" '
+            'strike="200" putCall="C" settleDate="20250103" buySell="BUY" '
+            'quantity="2" tradePrice="1.25" proceeds="-250" />'
+        )
+        self.assertIsInstance(instance, Types.ClientFeesDetail)
+        self.assertEqual(instance.date, datetime.datetime(2025, 1, 2, 9, 30))
+        self.assertEqual(instance.assetCategory, enums.AssetClass.OPTION)
+        self.assertEqual(instance.symbol, "AAPL  250117C00200000")
+        self.assertEqual(instance.description, "AAPL 17JAN25 200 C")
+        self.assertEqual(instance.securityID, None)
+        self.assertEqual(instance.underlyingSymbol, "AAPL")
+        self.assertEqual(instance.underlyingSecurityID, "US0378331005")
+        self.assertEqual(instance.multiplier, decimal.Decimal("100"))
+        self.assertEqual(instance.expiry, datetime.date(2025, 1, 17))
+        self.assertEqual(instance.strike, decimal.Decimal("200"))
+        self.assertEqual(instance.putCall, enums.PutCall.CALL)
+        self.assertEqual(instance.settleDate, datetime.date(2025, 1, 3))
+        self.assertEqual(instance.buySell, enums.BuySell.BUY)
+        self.assertEqual(instance.quantity, decimal.Decimal("2"))
+        self.assertEqual(instance.tradePrice, decimal.Decimal("1.25"))
+        self.assertEqual(instance.proceeds, decimal.Decimal("-250"))
+
+    def testClientFee(self):
+        instance = self.parse(
+            '<ClientFee accountId="U123456" securityID="US0378331005" '
+            'expiry="20250117" strike="200" putCall="P" />'
+        )
+        self.assertEqual(instance.securityID, "US0378331005")
+        self.assertEqual(instance.expiry, datetime.date(2025, 1, 17))
+        self.assertEqual(instance.strike, decimal.Decimal("200"))
+        self.assertEqual(instance.putCall, enums.PutCall.PUT)
+
+    def testTradeConfirm(self):
+        instance = self.parse(
+            '<TradeConfirm accountId="U123456" serialNumber="AB123" deliveryType="1" '
+            'commodityType="Gold" fineness="0.9999" weight="1 oz" />'
+        )
+        self.assertEqual(instance.serialNumber, "AB123")
+        self.assertEqual(instance.deliveryType, "1")
+        self.assertEqual(instance.commodityType, "Gold")
+        self.assertEqual(instance.fineness, decimal.Decimal("0.9999"))
+        self.assertEqual(instance.weight, "1 oz")
+
+    def testCashReportCurrency(self):
+        instance = self.parse('<CashReportCurrency accountId="U123456" reportDate="20250131" />')
+        self.assertEqual(instance.reportDate, datetime.date(2025, 1, 31))
+
+    def testUnsettledTransfer(self):
+        instance = self.parse(
+            '<UnsettledTransfer accountId="U123456" acctAlias="alias" model="M1" '
+            'securityIDType="ISIN" figi="BBG000B9XRY4" underlyingSymbol="AAPL" '
+            'issuer="Apple" />'
+        )
+        self.assertEqual(
+            (instance.acctAlias, instance.model, instance.securityIDType,
+             instance.figi, instance.underlyingSymbol, instance.issuer),
+            ("alias", "M1", "ISIN", "BBG000B9XRY4", "AAPL", "Apple"),
+        )
+
+    def testStringFields(self):
+        for tag, attr in [
+            ("HardToBorrowDetail", "figi"),
+            ("OpenDividendAccrual", "figi"),
+            ("TradeTransfer", "figi"),
+            ("TransactionTax", "figi"),
+            ("TransactionTax", "transactionID"),
+            ("SLBActivity", "transactionID"),
+            ("SLBFee", "transactionID"),
+            ("SLBOpenContract", "transactionID"),
+            ("SecurityInfo", "model"),
+        ]:
+            with self.subTest(tag=tag, attr=attr):
+                instance = self.parse(f'<{tag} conid="265598" {attr}="X1" />')
+                self.assertEqual(getattr(instance, attr), "X1")
+
+
+class FlexElementSubclassTestCase(unittest.TestCase):
+    def testAllDataclassesAreFlexElements(self):
+        """Parsed objects can be recognized with isinstance(x, FlexElement)."""
+        for name, cls in vars(Types).items():
+            if isinstance(cls, type) and dataclasses.is_dataclass(cls):
+                with self.subTest(name=name):
+                    self.assertTrue(issubclass(cls, Types.FlexElement))
 
 
 if __name__ == '__main__':

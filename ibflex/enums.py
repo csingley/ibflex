@@ -98,7 +98,8 @@ class Code(str, enum.Enum):
     REINVESTMENT = "R"  # Dividend Reinvestment
     REDEMPTION = "RED"  # Redemption to Investor
     REVERSE = "Re"  # Interest or Dividend Accrual Reversal
-    REIMBURSEMENT = "RI"  # Reimbursement
+    RECURRINGINVESTMENT = "RI"  # Recurring Investment
+    REIMBURSEMENT = "Ri"  # Reimbursement
     SOLICITEDIB = "SI"  # This order was solicited by Interactive Brokers
     SPECIFICLOT = "SL"  # Specific Lot tax lot-matching method
     SOLICITEDOTHER = "SO"  # This order was marked as solicited by your Introducing Broker
@@ -108,6 +109,8 @@ class Code(str, enum.Enum):
     TRANSFER = "T"  # Transfer
     ADR = "ADR"  # ADR fee
     LIQUIDATION_FORCED = "LF"  # Liquidation - Loss Flattening
+    OFFSETTINGPOSITIONS = "GEA"  # Expiration or Assignment resulting from offsetting positions
+    REBILL = "Rb"  # Rebill
 
 
 @enum.unique
@@ -188,6 +191,34 @@ class OrderType(str, enum.Enum):
     MIT = "MIT"
     LIT = "LIT"
     SNAPMID = "SNAPMID"
+    ALERT = "ALERT"  # Alert
+    FUNARI = "FUNARI"  # Funari
+    LMTOB = "LMTOB"  # Limit Or Better
+    LWOW = "LWOW"  # Limit With Or Without
+    MKTPROT = "MKTPROT"  # Market Protect
+    MTL = "MTL"  # Market To Limit
+    PASSVREL = "PASSVREL"  # Passive Relative
+    PSVR = "PSVR"  # Passive Relative
+    PEGBENCH = "PEGBENCH"  # Peg Bench
+    PEGGED = "PEGGED"  # Pegged
+    PEGMID = "PEGMID"  # Peg To Mid
+    PEGMID2 = "PEGMID2"  # Peg To Mid2
+    PEGMIDVOL = "PEGMIDVOL"  # Peg Mid Vol
+    PEGMKT = "PEGMKT"  # Peg To Mkt
+    PEGMKTVOL = "PEGMKTVOL"  # Peg Mkt Vol
+    PEGPRMVOL = "PEGPRMVOL"  # Peg Prim Vol
+    PEGSRFVOL = "PEGSRFVOL"  # Peg Surf Vol
+    REL2MID = "REL2MID"  # Relative Up To Mid
+    RELSTK = "RELSTK"  # Relative To Stock
+    RFQ = "RFQ"  # Quote Request
+    RPI = "RPI"  # Retail Price Improve
+    SNAPMKT = "SNAPMKT"  # Snap To Market
+    SNAPREL = "SNAPREL"  # Snap To Primary
+    STPPROT = "STPPROT"  # Stop Protect
+    TRAILLIT = "TRAILLIT"  # Trailing Limit If Touched
+    TRAILMIT = "TRAILMIT"  # Trailing Market If Touched
+    VOLAT = "VOLAT"  # Volat
+    WOW = "WOW"  # With Or Without
 
 @enum.unique
 class Reorg(str, enum.Enum):
@@ -224,6 +255,8 @@ class Reorg(str, enum.Enum):
     TENDERISSUE = "TI"
     TENDER = "TO"
     TBILLMATURITY = "TM"
+    PARTIALCALL = "PC"  # Partial Call Issue
+    UNKNOWN = "UE"  # Unknown Event
 
 
 @enum.unique
