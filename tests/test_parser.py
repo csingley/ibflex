@@ -98,20 +98,20 @@ class ParseElementContainerTestCase(unittest.TestCase):
 
         #  <FxPositions> with one <FxLots> child returns parse_data_element()
         #  for each <FxLot> grandchild.
-        child = ET.SubElement(elem, "Bar")
-        ET.SubElement(child, "Baz")
-        ET.SubElement(child, "Baz")
-        ET.SubElement(child, "Baz")
+        child = ET.SubElement(elem, "FxLots")
+        ET.SubElement(child, "FxLot")
+        ET.SubElement(child, "FxLot")
+        ET.SubElement(child, "FxLot")
 
         output = parser.parse_element_container(elem)
         self.assertEqual(output, (sentinel.FLEX_ELEMENT, )*3)
 
         #  FxPositions with multiple <FxLots> children concatenates all
         #  <FxLot> grandchildren into a flat tuple.
-        sibling = ET.SubElement(elem, "Bar")
-        ET.SubElement(sibling, "Baz")
-        ET.SubElement(sibling, "Baz")
-        ET.SubElement(sibling, "Baz")
+        sibling = ET.SubElement(elem, "FxLots")
+        ET.SubElement(sibling, "FxLot")
+        ET.SubElement(sibling, "FxLot")
+        ET.SubElement(sibling, "FxLot")
 
         output = parser.parse_element_container(elem)
         self.assertEqual(output, (sentinel.FLEX_ELEMENT, )*6)
@@ -132,6 +132,24 @@ class ParseElementContainerTestCase(unittest.TestCase):
         output = parser.parse_element_container(elem)
         self.assertEqual(
             output, (sentinel.FX_TX, sentinel.FX_LOT_1, sentinel.FX_LOT_2)
+        )
+
+    def testFxTransactionsOrder(self, mock_parse_data_element):
+        """Several <FxClosedLots> wrappers, in any position, keep document order.
+        """
+        mock_parse_data_element.side_effect = [
+            sentinel.FX_LOT_1, sentinel.FX_TX, sentinel.FX_LOT_2,
+        ]
+
+        elem = ET.Element("FxTransactions")
+        ET.SubElement(ET.SubElement(elem, "FxClosedLots"), "FxClosedLot")
+        ET.SubElement(elem, "FxTransaction")
+        ET.SubElement(elem, "FxClosedLots")  # empty wrapper
+        ET.SubElement(ET.SubElement(elem, "FxClosedLots"), "FxClosedLot")
+
+        output = parser.parse_element_container(elem)
+        self.assertEqual(
+            output, (sentinel.FX_LOT_1, sentinel.FX_TX, sentinel.FX_LOT_2)
         )
 
 

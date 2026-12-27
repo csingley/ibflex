@@ -157,7 +157,9 @@ class FlexStatement(FlexElement):
     # Not a typo - they really spell it "Excercises"
     PendingExcercises: tuple = ()  # TODO
     TradeTransfers: tuple["TradeTransfer", ...] = ()
-    FxTransactions: tuple[FxTransaction | FxClosedLot, ...] = ()
+    #  N.B. FxClosedLot (wrapped in FxClosedLots) are mixed in with FxTransaction;
+    #  filter by type before summing amounts, or they are counted twice.
+    FxTransactions: tuple["FxTransaction | FxClosedLot", ...] = ()
     UnbookedTrades: tuple = ()  # TODO
     RoutingCommissions: tuple = ()  # TODO
     IBGNoteTransactions: tuple = ()  # TODO
