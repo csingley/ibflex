@@ -320,6 +320,23 @@ class ParseElementAttrTestCase(unittest.TestCase):
         with self.assertRaises(parser.FlexParserError):
             parser.parse_element_attr(TestClass, "fooCurREncY", "FOO")
 
+    def testCurrentCurrencies(self):
+        """Codes added to ISO4217 since 2011 are valid, as are those they replaced.
+        """
+
+        class TestClass:
+            currency: str
+
+        for code in (
+            "BYN", "BYR", "MRO", "MRU", "SLE", "SLL", "SSP", "STD", "STN",
+            "VED", "VEF", "VES", "XCG", "ANG", "ZMK", "ZMW", "ZWG", "ZWL",
+        ):
+            with self.subTest(code=code):
+                self.assertEqual(
+                    parser.parse_element_attr(TestClass, "currency", code),
+                    ("currency", code),
+                )
+
 
 class ConverterFunctionTestCase(unittest.TestCase):
     def testConvertString(self):
