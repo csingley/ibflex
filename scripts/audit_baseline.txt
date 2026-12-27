@@ -1,4 +1,3 @@
-enum Code: missing 'Ri' (Reimbursement)
 field AccountInformation: Beneficiary Designations
 field AccountInformation: Date of Birth
 field AccountInformation: Dividend Reinvestment Status
