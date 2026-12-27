@@ -36,31 +36,33 @@ SPEC = {
     "tc index.htm": index_page(**{"Trade Confirmations Configuration": "tc.htm"}),
     "cash transactions.htm": fields_page("Account ID", "Asset Class", "Frobnication"),
     "soft.htm": fields_page("Account ID", header="Column"),
+    #  Codes ibflex has (A, TC, LMT) mixed with made-up ones it never will
+    #  (Zz, ZQ, ZZLMT, ZZPSV), so adding real codes doesn't break these tests.
     "codes.htm": (
         "<table><tr><th>Code</th><th>Description</th></tr>"
         "<tr><td>A</td><td>Assignment</td></tr>"
-        "<tr><td>Ri</td><td>Reimbursement</td></tr></table>"
+        "<tr><td>Zz</td><td>Pretend Code</td></tr></table>"
     ),
     #  Reorg codes are in a table nested inside the field table.
     "corp.htm": (
         "<table><tr><th>Field</th><th>Description</th></tr>"
         "<tr><td>Type</td><td>One of:<table><tr><th>ID</th><th>Type</th></tr>"
         "<tr><td>TC</td><td>Merger</td></tr>"
-        "<tr><td>UE</td><td>Unknown Event</td></tr></table></td></tr></table>"
+        "<tr><td>ZQ</td><td>Pretend Event</td></tr></table></td></tr></table>"
     ),
     "tc.htm": (
         "<table><tr><th>Field</th><th>Description</th></tr>"
         "<tr><td>ClientAccountID</td><td>The account.</td></tr>"
         "<tr><td>OrderType</td><td>One of:<br>LMT - Limit<br>"
-        "PASSVREL, PSVR - Passive Relative<p>Some prose - not a code.</p></td></tr></table>"
+        "ZZLMT, ZZPSV - Pretend Order<p>Some prose - not a code.</p></td></tr></table>"
     ),
 }
 
 EXPECTED = [
-    "enum Code: missing 'Ri' (Reimbursement)",
-    "enum OrderType: missing 'PASSVREL' (Passive Relative)",
-    "enum OrderType: missing 'PSVR' (Passive Relative)",
-    "enum Reorg: missing 'UE' (Unknown Event)",
+    "enum Code: missing 'Zz' (Pretend Code)",
+    "enum OrderType: missing 'ZZLMT' (Pretend Order)",
+    "enum OrderType: missing 'ZZPSV' (Pretend Order)",
+    "enum Reorg: missing 'ZQ' (Pretend Event)",
     "field CashTransaction: Frobnication",
     "section unmodelled: SoftDollars (Soft Dollar Activity)",
 ]
