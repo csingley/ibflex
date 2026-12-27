@@ -116,6 +116,24 @@ class ParseElementContainerTestCase(unittest.TestCase):
         output = parser.parse_element_container(elem)
         self.assertEqual(output, (sentinel.FLEX_ELEMENT, )*6)
 
+    def testFxTransactions(self, mock_parse_data_element):
+        """parse_element_container() flattens <FxClosedLots> inside <FxTransactions>.
+        """
+        mock_parse_data_element.side_effect = [
+            sentinel.FX_TX, sentinel.FX_LOT_1, sentinel.FX_LOT_2,
+        ]
+
+        elem = ET.Element("FxTransactions")
+        ET.SubElement(elem, "FxTransaction")
+        closed_lots = ET.SubElement(elem, "FxClosedLots")
+        ET.SubElement(closed_lots, "FxClosedLot")
+        ET.SubElement(closed_lots, "FxClosedLot")
+
+        output = parser.parse_element_container(elem)
+        self.assertEqual(
+            output, (sentinel.FX_TX, sentinel.FX_LOT_1, sentinel.FX_LOT_2)
+        )
+
 
 class ParseDataElementTestCase(unittest.TestCase):
     def testContainedElements(self):
