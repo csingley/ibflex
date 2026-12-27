@@ -840,6 +840,7 @@ class CashReportCurrency(FlexElement):
     slbNetSettledCashSec: decimal.Decimal | None = None
     slbNetSettledCashCom: decimal.Decimal | None = None
     slbNetSettledCashPaxos: decimal.Decimal | None = None
+    reportDate: datetime.date | None = None
 
 
 @dataclass(frozen=True)
@@ -1789,6 +1790,11 @@ class TradeConfirm(FlexElement):
     relatedTradeID: str | None = None
     relatedTransactionID: str | None = None
     blockID: str | None = None
+    serialNumber: str | None = None
+    deliveryType: str | None = None
+    commodityType: str | None = None
+    fineness: decimal.Decimal | None = None
+    weight: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1924,6 +1930,7 @@ class TradeTransfer(FlexElement):
     whenReopened: datetime.datetime | None = None
     levelOfDetail: str | None = None
     securityIDType: str | None = None
+    figi: str | None = None
 
 
 @dataclass(frozen=True)
@@ -2006,6 +2013,7 @@ class HardToBorrowDetail(FlexElement):
     code: tuple[enums.Code, ...] = ()
     fromAcct: str | None = None
     toAcct: str | None = None
+    figi: str | None = None
 
 
 @dataclass(frozen=True)
@@ -2055,6 +2063,7 @@ class SLBActivity(FlexElement):
     commodityType: str | None = None
     fineness: decimal.Decimal | None = None
     weight: decimal.Decimal | None = None
+    transactionID: str | None = None
 
 @dataclass(frozen=True)
 class SLBFee:
@@ -2111,6 +2120,7 @@ class SLBFee:
     commodityType: str | None = None
     fineness: decimal.Decimal | None = None
     weight: decimal.Decimal | None = None
+    transactionID: str | None = None
 
 @dataclass(frozen=True)
 class Transfer(FlexElement):
@@ -2202,6 +2212,12 @@ class UnsettledTransfer(FlexElement):
     tradeAmount: decimal.Decimal | None = None
     tradeAmountInBase: decimal.Decimal | None = None
     transactionID: str | None = None
+    acctAlias: str | None = None
+    model: str | None = None
+    securityIDType: str | None = None
+    figi: str | None = None
+    underlyingSymbol: str | None = None
+    issuer: str | None = None
 
 
 @dataclass(frozen=True)
@@ -2516,6 +2532,7 @@ class OpenDividendAccrual(FlexElement):
     commodityType: str | None = None
     fineness: decimal.Decimal | None = None
     weight: str | None = None
+    figi: str | None = None
 
 
 @dataclass(frozen=True)
@@ -2562,6 +2579,7 @@ class SecurityInfo(FlexElement):
     commodityType: str | None = None
     fineness: decimal.Decimal | None = None
     weight: str | None = None
+    model: str | None = None
 
 
 @dataclass(frozen=True)
@@ -2703,6 +2721,10 @@ class ClientFee(FlexElement):
     underlyingSymbol: str | None = None
     multiplier: str | None = None
     underlyingSecurityID: str | None = None
+    securityID: str | None = None
+    expiry: datetime.date | None = None
+    strike: decimal.Decimal | None = None
+    putCall: enums.PutCall | None = None
 
 
 @dataclass(frozen=True)
@@ -2728,6 +2750,21 @@ class ClientFeesDetail(FlexElement):
     totalNetInBase: decimal.Decimal | None = None
     levelOfDetail: str | None = None
     other: decimal.Decimal | None = None
+    assetCategory: enums.AssetClass | None = None
+    symbol: str | None = None
+    description: str | None = None
+    securityID: str | None = None
+    underlyingSymbol: str | None = None
+    underlyingSecurityID: str | None = None
+    multiplier: decimal.Decimal | None = None
+    expiry: datetime.date | None = None
+    strike: decimal.Decimal | None = None
+    putCall: enums.PutCall | None = None
+    settleDate: datetime.date | None = None
+    buySell: enums.BuySell | None = None
+    quantity: decimal.Decimal | None = None
+    tradePrice: decimal.Decimal | None = None
+    proceeds: decimal.Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -2766,6 +2803,8 @@ class TransactionTax(FlexElement):
     source: str | None = None
     code: tuple[enums.Code, ...] = ()
     levelOfDetail: str | None = None
+    figi: str | None = None
+    transactionID: str | None = None
 
 
 @dataclass(frozen=True)
@@ -2896,6 +2935,7 @@ class SLBOpenContract(FlexElement):
     commodityType: str | None = None
     fineness: decimal.Decimal | None = None
     weight: decimal.Decimal | None = None
+    transactionID: str | None = None
 
 
 @dataclass(frozen=True)

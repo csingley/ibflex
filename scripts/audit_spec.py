@@ -197,6 +197,7 @@ ALIASES: dict[str, str] = {
 CLASS_ALIASES: dict[str, dict[str, str]] = {
     "ConversionRate": {"datetime": "reportDate"},
     "ClientFee": {"netrevenue": "net"},
+    "ClientFeesDetail": {"datetime": "date"},
     "OpenPosition": {"quantity": "position"},
     "OptionEAE": {"closeprice": "markPrice", "basis": "costBasis", "realizedpl": "realizedPnl"},
 }
