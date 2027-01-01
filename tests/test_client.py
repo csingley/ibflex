@@ -150,7 +150,7 @@ class HttpErrorTestCase(unittest.TestCase):
         with patch("requests.get", side_effect=responses) as mock_get:
             with patch("time.sleep") as mock_sleep:
                 output = client.download(
-                    token="DEADBEEF", query_id="0987654321"
+                    token="DEADBEEF", query_id="0987654321", max_tries=2
                 )
         self.assertEqual(output, FLEX_QUERY_RESPONSE.encode())
         #  No delay before the first poll, 5 seconds before the second.
@@ -159,6 +159,18 @@ class HttpErrorTestCase(unittest.TestCase):
             [c.args[0] for c in mock_get.call_args_list],
             [client.REQUEST_URL, client.STMT_URL, client.STMT_URL],
         )
+
+    def test_download_stops_after_one_busy_poll(self):
+        responses = [
+            self.http_ok(RESPONSE_SUCCESS),
+            self.http_error(RESPONSE_BUSY),
+        ]
+        with patch("requests.get", side_effect=responses) as mock_get:
+            with patch("time.sleep") as mock_sleep:
+                with self.assertRaises(client.StatementGenerationTimeout):
+                    client.download("DEADBEEF", "0987654321", max_tries=1)
+        self.assertEqual(mock_get.call_count, 2)  # Request and one poll
+        mock_sleep.assert_called_once_with(0)
 
     def test_download_raises_bad_response_while_polling(self):
         response = self.http_error("<html>Service Unavailable</html>")
