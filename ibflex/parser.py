@@ -372,9 +372,6 @@ convert_code_sequence = make_converter(tuple, prep=prep_code_sequence)
 
 
 def convert_enum(Type, value):
-    #  Work around old versions of values; convert to the new format
-    if Type is enums.CashAction and value == "Deposits/Withdrawals":
-        value = "Deposits & Withdrawals"
     #  Work around for Orders with orderType like "LMT;MKT" -> "MULTIPLE"
     if Type is enums.OrderType and ';' in value:
         value = "MULTIPLE"
