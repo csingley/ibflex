@@ -218,6 +218,45 @@ class ParseStmtResponseTestCase(unittest.TestCase):
         self.assertEqual(output.Url, client.STMT_URL)
 
 
+class CheckStatementResponseTestCase(unittest.TestCase):
+    def _response(self, content: bytes) -> requests.Response:
+        response = requests.Response()
+        response.status_code = 200
+        response._content = content
+        return response
+
+    def test_accepts_xml_declaration_and_bom(self):
+        for prefix in (
+            b"",
+            b'<?xml version="1.0" encoding="UTF-8"?>\n',
+            b'\xef\xbb\xbf<?xml version="1.0" encoding="UTF-8"?>\n',
+        ):
+            with self.subTest(prefix=prefix):
+                resp = self._response(prefix + FLEX_QUERY_RESPONSE.encode())
+                self.assertIs(client.check_statement_response(resp), True)
+
+    def test_accepts_empty_self_closing_root(self):
+        resp = self._response(b"<FlexQueryResponse/>")
+        self.assertIs(client.check_statement_response(resp), True)
+
+    def test_error_message_mentioning_flex_query_response_raises(self):
+        body = RESPONSE_FAIL.replace(
+            "Token has expired.", "Could not build FlexQueryResponse."
+        )
+        with self.assertRaises(client.ResponseCodeError) as cm:
+            client.check_statement_response(self._response(body.encode()))
+        self.assertEqual(cm.exception.code, "1012")
+
+    def test_non_xml_mentioning_flex_query_response_raises_bad_response(self):
+        for body in (
+            b"<html>502: FlexQueryResponse failed</html>",
+            b"<FlexQueryResponseError/>",
+        ):
+            with self.subTest(body=body):
+                with self.assertRaises(client.BadResponseError):
+                    client.check_statement_response(self._response(body))
+
+
 @patch("requests.get", side_effect=mock_response)
 class DownloadTestCase(unittest.TestCase):
     def test_request_statement(self, mock_requests_get: Mock):

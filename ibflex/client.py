@@ -5,6 +5,7 @@ Download Flex queries without logging into Account Management web page.
 https://www.interactivebrokers.com/en/software/am/am/reports/flex_web_service_version_3.htm
 """
 # stdlib imports
+import re
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -258,6 +259,12 @@ def parse_stmt_response(
         raise BadResponseError(response=response)
 
 
+FLEX_ROOT_RE = re.compile(
+    rb"\A(?:\xef\xbb\xbf)?\s*(?:<\?xml[^?]*\?>\s*)?"
+    rb"<(FlexQueryResponse|FlexStatementResponse)[\s/>]"
+)
+
+
 def check_statement_response(response: requests.Response) -> bool | int:
     """Validate response received from 2nd step of download.
 
@@ -270,11 +277,12 @@ def check_statement_response(response: requests.Response) -> bool | int:
         ResponseCodeError if `response` is any other kind of error.
         BadResponseError if we can't parse `response`.
     """
-    #  FlexQueryResponses can be massive; avoid parsing them.
-    resp_str = str(response.content)
-    if 'FlexQueryResponse' in resp_str:
+    #  FlexQueryResponses can be massive; inspect only the root element tag.
+    match = FLEX_ROOT_RE.match(response.content)
+    root = match.group(1) if match else None
+    if root == b'FlexQueryResponse':
         return True
-    elif 'FlexStatementResponse' in resp_str:
+    elif root == b'FlexStatementResponse':
         try:
             error = parse_stmt_response(response)
             assert isinstance(error, StatementError)
