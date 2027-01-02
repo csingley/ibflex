@@ -139,7 +139,7 @@ def download(
             timeout_increment=timeout,
         )
         status = check_statement_response(response)
-        if max_tries and tries > max_tries:
+        if status is not True and max_tries and tries >= max_tries:
             raise StatementGenerationTimeout(
                 "Exceeded max number of tries while attempting download"
             )
