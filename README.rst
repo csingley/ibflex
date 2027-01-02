@@ -18,12 +18,7 @@ The parser is lenient by default: unknown XML attributes and element types
 are skipped with a warning rather than raising an error, so new fields added
 by Interactive Brokers won't break your code.
 
-`Pull requests`_ are welcome.  If you're submitting a pull request for an updated
-type, please do me a favor and include a test case based on your real-world data
-(censored to remove any personal information) in `tests.test_types.py`.  You should
-easily be able to cut&paste one of the existing `unittest.TestCase` subclasses in
-that file and adapt it to your own data.  Thanks very much; my own datastream does
-not have full coverage of the object model!
+`Pull requests`_ are welcome; see `Contributing`_ below.
 
 
 Installation
@@ -132,6 +127,47 @@ query's saved "Last N Calendar Days" period:
 .. code:: bash
 
     $ flexget -t 111111111111111111111111 -q 111111 > 2018-01_ibkr.xml
+
+
+Contributing
+============
+If you're submitting a pull request for an updated type, please do me a favor
+and include a test case based on your real-world data (censored to remove any
+personal information) in ``tests/test_types.py``.  You should easily be able to
+cut&paste one of the existing ``unittest.TestCase`` subclasses in that file and
+adapt it to your own data.  Thanks very much; my own datastream does not have
+full coverage of the object model!
+
+Before you push, run the checks CI runs::
+
+    make install
+    pip install pytest mypy types-requests ruff
+    make test
+
+``make test`` runs ``ruff check``, ``mypy`` and ``pytest``.
+
+If users would notice the change, say how in the pull request description, so
+it can go in the release notes.  Say plainly if it breaks existing code, such
+as changing an enum's value.
+
+Using AI coding assistants
+--------------------------
+AI coding assistants are welcome.  What matters is that a person stands behind
+each pull request:
+
+* **Understand the change.**  You should be able to explain in your own words
+  what it does, why it's right, and what else it affects.  If you couldn't
+  discuss it in review without asking the assistant, it isn't ready.
+* **Read everything before you post it**, including the description and
+  comments as GitHub renders them, not just the code.  Run the checks above
+  yourself.
+* **Talk to the maintainer yourself.**  Don't pass review comments to an agent
+  and post its replies.  Questions about Flex statements, IB's Flex Query
+  reference or the Flex Web Service are welcome: bring what you've learned and
+  what you're unsure of.
+* **Say in the description that you used one**, briefly.
+
+Instructions for the agents themselves are in ``AGENTS.md``.
 
 
 Releasing
