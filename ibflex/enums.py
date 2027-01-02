@@ -34,7 +34,7 @@ import typing
 
 @enum.unique
 class CashAction(str, enum.Enum):
-    DEPOSITWITHDRAW = "Deposits & Withdrawals"
+    DEPOSITWITHDRAW = "Deposits/Withdrawals"
     BROKERINTPAID = "Broker Interest Paid"
     BROKERINTRCVD = "Broker Interest Received"
     WHTAX = "Withholding Tax"
@@ -45,6 +45,14 @@ class CashAction(str, enum.Enum):
     PAYMENTINLIEU = "Payment In Lieu Of Dividends"
     COMMADJ = "Commission Adjustments"
     ADVISORFEES = "Advisor Fees"
+
+    @classmethod
+    def _missing_(cls, value: object) -> typing.Optional["CashAction"]:
+        # Accept the legacy spelling in older statements and serialized enums.
+        if value == "Deposits & Withdrawals":
+            return cls.DEPOSITWITHDRAW
+        return None
+
 
 @enum.unique
 class Code(str, enum.Enum):

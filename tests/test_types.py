@@ -1049,6 +1049,19 @@ class CashTransactionTestCase(unittest.TestCase):
         self.assertEqual(instance.reportDate, datetime.date(2015,10, 6))
         self.assertEqual(instance.clientReference, None)
 
+    def testDepositWithdrawalTypeMatchesFlexXml(self):
+        """CashAction value should match IB type=\"Deposits/Withdrawals\" (issue #125)."""
+        data = ET.fromstring(
+            '<CashTransaction accountId="TEST001" currency="EUR" fxRateToBase="1" '
+            'amount="-100" type="Deposits/Withdrawals" dateTime="2024-01-02;120000" '
+            'reportDate="2024-01-02" transactionID="10001" levelOfDetail="DETAIL" />'
+        )
+        instance = parser.parse_data_element(data)
+        self.assertIsInstance(instance, Types.CashTransaction)
+        self.assertIs(instance.type, enums.CashAction.DEPOSITWITHDRAW)
+        self.assertEqual(instance.type.value, "Deposits/Withdrawals")
+        self.assertIs(enums.CashAction("Deposits & Withdrawals"), instance.type)
+
 
 class DebitCardActivityTestCase(unittest.TestCase):
     data = ET.fromstring(
